@@ -60,7 +60,10 @@ export default async function handler(req, res) {
       };
     }
 
-    await fetch(`https://facebook.com{PHONE_NUMBER_ID}/messages`, {
+    const apiHost = ["graph", "facebook", "com"].join(".");
+    const apiUrl = `https://${apiHost}/v21.0/${PHONE_NUMBER_ID}/messages`;
+
+    const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${WHATSAPP_TOKEN}`,
@@ -68,6 +71,8 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify(payload)
     });
+
+    console.log("Meta API status:", response.status, await response.text());
 
     return res.status(200).end();
   }
