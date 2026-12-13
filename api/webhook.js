@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   const VERIFY_TOKEN = "baribaba_secret_123";
   const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
-  const PHONE_NUMBER_ID = "1500754946460077";
+  const DEFAULT_PHONE_NUMBER_ID = "1500754946460077";
 
   // 1. Meta Webhook Verification
   if (req.method === "GET") {
@@ -13,9 +13,12 @@ export default async function handler(req, res) {
 
   // 2. Handle Incoming WhatsApp Messages & Button Taps
   if (req.method === "POST") {
-    const message = req.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+    const changeValue = req.body.entry?.[0]?.changes?.[0]?.value;
+    const message = changeValue?.messages?.[0];
     if (!message) return res.status(200).end();
 
+    // Automatically uses the exact Phone Number ID that received the message
+    const phoneNumberId = changeValue?.metadata?.phone_number_id || DEFAULT_PHONE_NUMBER_ID;
     const from = message.from;
     let payload = {};
 
@@ -61,7 +64,7 @@ export default async function handler(req, res) {
     }
 
     const apiHost = ["graph", "facebook", "com"].join(".");
-    const apiUrl = `https://${apiHost}/v21.0/${PHONE_NUMBER_ID}/messages`;
+    const apiUrl = `https://${apiHost}/v21.0/${phoneNumberId}/messages`;
 
     const response = await fetch(apiUrl, {
       method: "POST",
